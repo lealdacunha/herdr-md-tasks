@@ -151,7 +151,7 @@ export function toggleProgress(task) {
   return rewrite(task, (raw) => setStatus(raw, task.status === "/" ? " " : "/"));
 }
 
-// Quick-add: "call bob due:fri !high" -> "call bob ⏫ 📅 2026-12-04".
+// Quick-add: "call bob due:fri p1" -> "call bob ⏫ 📅 2026-12-04".
 const WEEK = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 export function when(word) {
   const w = word.toLowerCase();
@@ -175,7 +175,8 @@ export function when(word) {
   }
   return null;
 }
-const PRIO_WORDS = { "!!": "🔺", "!highest": "🔺", "!high": "⏫", "!hi": "⏫", "!h": "⏫", "!": "⏫", "!med": "🔼", "!m": "🔼", "!low": "🔽", "!l": "🔽", "!lowest": "⏬" };
+// p0 highest … p4 lowest.
+const PRIO_WORDS = { p0: "🔺", p1: "⏫", p2: "🔼", p3: "🔽", p4: "⏬" };
 const DATE_WORDS = { due: "📅", d: "📅", start: "🛫", s: "🛫", sched: "⏳", scheduled: "⏳" };
 
 export function quick(input) {

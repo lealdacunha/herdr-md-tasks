@@ -356,6 +356,6 @@ export default class MdTasks extends View {
       .child(Input.new(this.input).flex_1().h_full().text_size(15.5).text_color(t.foreground))
       .when(dating, (el) => el.child(div().flex_none().text_color(typed && !iso ? t.blocked : t.dim)
         .child(!typed ? "empty removes it" : iso ? `→ ${iso}` : "fri, tom, 12-05, +3")))
-      .when(adding, (el) => el.child(div().flex_none().text_color(t.dim).child(q.extra ? `${q.extra}  →  ${this.source(dailyFile())}` : `due:fri !high  →  ${this.source(dailyFile())}`)));
+      .when(adding, (el) => el.child(div().flex_none().text_color(t.dim).child(q.extra ? `${q.extra}  →  ${this.source(dailyFile())}` : `due:fri p1  →  ${this.source(dailyFile())}`)));
   }
 }

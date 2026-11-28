@@ -10,7 +10,7 @@ Tasks are plain checkboxes with emoji fields: `- [ ] pay rent 🔺 📅 2026-12-
 
 - **Vim keys** for everything: move, open, tick off, add, filter, undo. No mouse needed.
 - **herdr-nvim integration:** `Enter` opens the task's line in your tab's nvim through [herdr-nvim](https://github.com/ChmaraX/herdr-nvim). Without it, nvim opens in a new tab.
-- **Quick add:** type `call bob due:fri !h` and it's saved to today's daily note as `- [ ] call bob ⏫ 📅 2026-12-04`. No emoji typing.
+- **Quick add:** type `call bob due:fri p1` and it's saved to today's daily note as `- [ ] call bob ⏫ 📅 2026-12-04`. No emoji typing.
 - **Grouped by date:** Overdue, Today, Upcoming and Someday, with clear priority markers.
 - **Safe with sync:** it never overwrites a note that changed since it was read.
 
@@ -53,6 +53,6 @@ To try it first, point `vault` at the `example-vault/` folder in this repo.
 | `Tab` | Open / done / all |
 | `q` | Close |
 
-Dates take `fri`, `tom`, `12-05` or `+3`. When adding, `due:fri`, `due:tom`, `due:12-05` or `due:+3` set the due date (`start:` and `sched:` work too), and `!!`, `!h`, `!m`, `!l` set the priority.
+Dates take `fri`, `tom`, `12-05` or `+3`. When adding, `due:fri`, `due:tom`, `due:12-05` or `due:+3` set the due date (`start:` and `sched:` work too), and `p0` (highest) to `p4` (lowest) set the priority.
 
 `RECIPE.md` has the full details.
