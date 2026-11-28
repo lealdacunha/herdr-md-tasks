@@ -1,0 +1,1 @@
+{ "place": "none", "title": "Tasks", "overlay": { "kind": "dialog", "width": 820 }, "palette": [{ "title": "Tasks", "command": "mod.open", "args": { "name": "md-tasks" }, "words": "todo markdown vault daily" }] }
