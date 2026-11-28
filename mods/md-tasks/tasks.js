@@ -135,13 +135,25 @@ export function toggleCancelled(task) {
   if (task.status === "-") return rewrite(task, (raw) => setStatus(dropField(raw, "❌"), " "));
   return rewrite(task, (raw) => addField(setStatus(dropField(raw, "✅"), "-"), "❌", today()));
 }
+// Sets (or with null, removes) a task's due or scheduled date. A new date goes
+// before any done/cancelled date and block id, where the Tasks format keeps it.
+export function setDate(task, mark, iso) {
+  return rewrite(task, (raw) => {
+    let line = dropField(raw, mark);
+    if (!iso) return line;
+    const end = /\s(✅|❌)\uFE0F?\s*\d{4}-\d{2}-\d{2}|\s+\^[\w-]+\s*$/u.exec(line);
+    const at = end ? end.index : line.trimEnd().length;
+    return `${line.slice(0, at).trimEnd()} ${mark} ${iso}${line.slice(at)}`;
+  });
+}
+
 export function toggleProgress(task) {
   return rewrite(task, (raw) => setStatus(raw, task.status === "/" ? " " : "/"));
 }
 
 // Quick-add: "call bob due:fri !high" -> "call bob ⏫ 📅 2026-12-04".
 const WEEK = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-function when(word) {
+export function when(word) {
   const w = word.toLowerCase();
   const now = today();
   if (/^\d{4}-\d{2}-\d{2}$/.test(w)) return w;

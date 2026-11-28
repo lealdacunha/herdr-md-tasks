@@ -47,11 +47,12 @@ To try it first, point `vault` at the `example-vault/` folder in this repo.
 | `p` | In progress |
 | `-` | Cancel |
 | `a` | Add to today's note |
+| `d` / `s` | Set due / scheduled date (empty removes it) |
 | `u` | Undo |
 | `/` | Filter |
 | `Tab` | Open / done / all |
 | `q` | Close |
 
-When adding, `due:fri`, `due:tom`, `due:12-05` or `due:+3` set the due date (`start:` and `sched:` work too), and `!!`, `!h`, `!m`, `!l` set the priority.
+Dates take `fri`, `tom`, `12-05` or `+3`. When adding, `due:fri`, `due:tom`, `due:12-05` or `due:+3` set the due date (`start:` and `sched:` work too), and `!!`, `!h`, `!m`, `!l` set the priority.
 
 `RECIPE.md` has the full details.

@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, ScrollHandle } from "gpui-base";
 import { theme, props, closeOverlay, focused, exec, appHome, notify, checking, run, readTextFile } from "herdr";
-import { load, undo, toggleDone, toggleCancelled, toggleProgress, add, quick, today, daysBetween, dailyFile, VAULT } from "./tasks.js";
+import { load, undo, when, setDate, toggleDone, toggleCancelled, toggleProgress, add, quick, today, daysBetween, dailyFile, VAULT } from "./tasks.js";
 
 const VIEWS = ["open", "done", "all"];
 const isOpen = (t) => t.status === " " || t.status === "/";
@@ -94,7 +94,8 @@ export default class MdTasks extends View {
 
   startInput(mode) {
     this.mode = mode;
-    this.input.set_value(mode === "filter" ? this.filter : "");
+    const t = this.selected();
+    this.input.set_value(mode === "filter" ? this.filter : mode === "due" ? (t?.due ?? "") : mode === "scheduled" ? (t?.scheduled ?? "") : "");
     this.input.focus();
   }
 
@@ -107,6 +108,7 @@ export default class MdTasks extends View {
 
   submit(cx) {
     if (this.mode === "filter") return this.endInput(cx);
+    if (this.mode === "due" || this.mode === "scheduled") return this.submitDate(cx);
     if (this.mode !== "add") return;
     const text = this.input.value();
     this.input.set_value("");
@@ -126,6 +128,20 @@ export default class MdTasks extends View {
     });
   }
 
+  // `d` / `s`: set the selected task's due or scheduled date; empty removes it.
+  submitDate(cx) {
+    const field = this.mode;
+    const text = this.input.value().trim();
+    const iso = text ? when(text) : null;
+    if (text && !iso) {
+      notify({ title: "Not a date", body: `"${text}": try fri, tom, 12-05, +3 or 2026-12-05.`, level: "warning", timeout: 3000 });
+      return;
+    }
+    this.input.set_value("");
+    this.endInput(cx);
+    this.act((t) => setDate(t, field === "due" ? "📅" : "⏳", iso), cx);
+  }
+
   act(fn, cx) {
     const t = this.selected();
     if (!t) return;
@@ -136,7 +152,7 @@ export default class MdTasks extends View {
     cx.spawn(async (cx) => {
       try { this.history.push(await fn(t)); }
       catch (e) { notify({ title: "Task not changed", body: String(e?.message ?? e), level: "warning" }); }
-      this.reload(cx, this.view === "all" || fn === toggleProgress ? t : null);
+      this.reload(cx, this.view === "all" || (fn !== toggleDone && fn !== toggleCancelled) ? t : null);
     });
   }
 
@@ -203,6 +219,8 @@ export default class MdTasks extends View {
     else if (ch === "p") this.act(toggleProgress, cx);
     else if (ch === "a" || ch === "i" || ch === "A" || ch === "O") this.startInput("add");
     else if (ch === "/") this.startInput("filter");
+    else if (ch === "d" && this.selected()) this.startInput("due");
+    else if (ch === "s" && this.selected()) this.startInput("scheduled");
     else if (e.key === "tab") { const i = VIEWS.indexOf(this.view); this.view = VIEWS[(i + (m.shift ? VIEWS.length - 1 : 1)) % VIEWS.length]; this.at = 0; }
     else if (ch === "1" || ch === "2" || ch === "3") { this.view = VIEWS[Number(ch) - 1]; this.at = 0; }
     else if (ch === "u") this.undoLast(cx);
@@ -321,6 +339,7 @@ export default class MdTasks extends View {
         .child(hint("p", "doing"))
         .child(hint("-", "cancel"))
         .child(hint("a", "add"))
+        .child(hint("d/s", "date"))
         .child(hint("u", "undo"))
         .child(hint("/", "filter"))
         .child(hint("tab", "view"))
@@ -328,10 +347,15 @@ export default class MdTasks extends View {
         .child(hint("q", "close"));
     }
     const adding = this.mode === "add";
+    const dating = this.mode === "due" || this.mode === "scheduled";
     const q = adding ? quick(this.input.value()) : null;
+    const typed = dating ? this.input.value().trim() : "";
+    const iso = typed ? when(typed) : null;
     return bar
-      .child(div().w(12).flex_none().text_color(t.accent).child(adding ? "+" : "/"))
+      .child(div().flex_none().text_color(t.accent).child(adding ? "+" : dating ? (this.mode === "due" ? "📅 due" : "⏳ scheduled") : "/"))
       .child(Input.new(this.input).flex_1().h_full().text_size(15.5).text_color(t.foreground))
+      .when(dating, (el) => el.child(div().flex_none().text_color(typed && !iso ? t.blocked : t.dim)
+        .child(!typed ? "empty removes it" : iso ? `→ ${iso}` : "fri, tom, 12-05, +3")))
       .when(adding, (el) => el.child(div().flex_none().text_color(t.dim).child(q.extra ? `${q.extra}  →  ${this.source(dailyFile())}` : `due:fri !high  →  ${this.source(dailyFile())}`)));
   }
 }
