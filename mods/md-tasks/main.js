@@ -172,16 +172,20 @@ export default class MdTasks extends View {
     const args = ["open"];
     if (this.place) args.push("--tab", this.place.tab, "--space", this.place.space);
     args.push(`${VAULT()}/${t.file}:${t.line}`);
-    this.close();
     const file = `${VAULT()}/${t.file}`;
     const bin = `${appHome()}/mods/herdr-nvim/bin/herdr-nvim`;
+    // Start the open before closing: closing the dialog cancels this copy's pending tasks,
+    // while a program already started keeps running.
     cx.spawn(async () => {
       // Without herdr-nvim, open the line in nvim in a new tab instead.
       if ((await readTextFile(bin).catch(() => null)) === null) {
         run("tab.new", { name: t.file.split("/").pop(), folder: VAULT(), argv: ["nvim", `+${t.line}`, file] });
+        this.close();
         return;
       }
-      const r = await exec(bin, args).catch((e) => ({ code: 1, stderr: String(e) }));
+      const opening = exec(bin, args).catch((e) => ({ code: 1, stderr: String(e) }));
+      this.close();
+      const r = await opening;
       if (r.code !== 0) notify({ title: "Couldn't open in nvim", body: r.stderr?.trim() || `exit ${r.code}`, level: "error" });
     });
   }
